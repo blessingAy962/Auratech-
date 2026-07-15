@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuRA Tech | The AI Intelligence Hub</title>
+    <style>
+        /* =========================================
+           1. CORE ARCHITECTURE & VARIABLES
+        ========================================= */
+        :root {
+            --dull-white: #F5F5F7;
+            --onion-glass: rgba(232, 216, 216, 0.6);
+            --onion-solid: #D4BDBB;
+            --text-dark: #1A1A1A;
+            --text-light: #555555;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+            cursor: none; 
+        }
+
+        body {
+            background-color: var(--dull-white);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* =========================================
+           2. THE CUSTOM CURSOR
+        ========================================= */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--text-dark);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease-out;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.active {
+            transform: translate(-50%, -50%) scale(2.5);
+            background-color: var(--onion-glass);
+            border-color: transparent;
+        }
+
+        /* =========================================
+           3. NAVIGATION & BUTTONS
+        ========================================= */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: flex-end; 
+            z-index: 100;
+            pointer-events: none; 
+        }
+
+        .nav-btn {
+            pointer-events: auto; 
+            background: var(--onion-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid rgba(255,255,255,0.4);
+            transition: transform 0.4s ease;
+        }
+
+        .btn-primary {
+            background: var(--text-dark);
+            color: var(--dull-white);
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--onion-solid);
+            color: var(--text-dark);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-dark);
+            border: 1px solid var(--text-dark);
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--onion-glass);
+            border-color: transparent;
+        }
+
+        /* =========================================
+           4. CINEMATIC 16:9 LOGO SPLASH
+        ========================================= */
+        .hero-splash {
+            width: 100%;
+            height: 80vh; 
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            animation: slowZoom 10s ease-out forwards;
+        }
+
+        .splash-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background: linear-gradient(to top, var(--dull-white) 0%, rgba(245,245,247,0) 100%);
+            z-index: 2;
+        }
+
+        @keyframes slowZoom {
+            0% { transform: scale(1.1); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* =========================================
+           5. HERO TEXT
+        ========================================= */
+        .hero-text-container {
+            padding: 0 10%;
+            margin-top: -50px; 
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-tagline {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .hero-text-container h1 {
+            font-size: clamp(40px, 6vw, 80px);
+            line-height: 1.1;
+            font-weight: 500;
+            letter-spacing: -1px;
+            max-width: 900px;
+        }
+
+        .hero-text-container h1 span {
+            color: var(--onion-solid);
+            font-style: italic;
+        }
+
+        /* =========================================
+           6. OUR STORY SECTION
+        ========================================= */
+        .story-section {
+            padding: 120px 10%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+
+        .story-glass-panel {
+            flex: 1;
+            background: var(--onion-glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 60px;
+            border-radius: 30px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .story-glass-panel.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .story-content {
+            flex: 1;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+        }
+
+        .story-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .story-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--onion-solid);
+            margin-bottom: 20px;
+        }
+
+        .story-heading {
+            font-size: 45px;
+            line-height: 1.2;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .story-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--text-light);
+            margin-bottom: 25px;
+        }
+
+        /* =========================================
+           7. THE MASTER PLAN (Phases 1, 2, 3)
+        ========================================= */
+        .vision-section {
+            padding: 50px 10% 120px;
+            position: relative;
+        }
+
+        .vision-header {
+            margin-bottom: 60px;
+        }
+
+        .vision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .vision-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(232, 216, 216, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .vision-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .vision-card:hover {
+            transform: translateY(-10px);
+            background: var(--onion-glass);
+            border-color: var(--text-dark);
+        }
+
+        .card-icon {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: inline-block;
+            border-bottom: 2px solid var(--onion-solid);
+            padding-bottom: 5px;
+        }
+
+        .vision-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .vision-card p {
+            font-size: 15px;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           8. THE GATEWAY (Sign In & Join)
+        ========================================= */
+        .gateway-section {
+            text-align: center;
+            padding-bottom: 150px;
+            padding-left: 10%;
+            padding-right: 10%;
+        }
+
+        .gateway-box {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(232, 216, 216, 0.8);
+            border-radius: 30px;
+            padding: 80px 40px;
+            backdrop-filter: blur(20px);
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gateway-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        /* =========================================
+           9. POP-UP MODALS (The Forms)
+        ========================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--dull-white);
+            width: 90%;
+            max-width: 500px;
+            padding: 50px;
+            border-radius: 20px;
+            position: relative;
+            transform: translateY(50px);
+            transition: transform 0.4s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-light);
+            pointer-events: auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid var(--onion-solid);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--text-dark);
+        }
+
+        .form-control[type="file"] {
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        /* =========================================
+           10. MOBILE RESPONSIVENESS
+        ========================================= */
+        @media (max-width: 768px) {
+            .story-section { flex-direction: column; padding: 80px 5%; }
+            .story-glass-panel { padding: 40px; }
+            .hero-text-container, .vision-section, .gateway-section { padding: 0 5%; }
+            .vision-section { padding-top: 50px; padding-bottom: 80px; }
+            .btn-group { flex-direction: column; }
+            .modal-box { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor" id="cursor"></div>
+
+    <nav>
+        <div class="nav-btn interactable">Menu</div>
+    </nav>
+
+    <div class="hero-splash">
+        <img src="aura-logo.jpg" alt="AuRA Tech Identity" class="hero-image">
+        <div class="splash-gradient"></div>
+    </div>
+
+    <div class="hero-text-container">
+        <div class="hero-tagline"> The Ai Intelligence Hub</div>
+        <h1>We are rewriting the future with <br><span>Artificial Intelligence.</span></h1>
+    </div>
+
+    <section class="story-section">
+        <div class="story-glass-panel reveal-target interactable">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4BDBB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+            </svg>
+            <h3 style="margin-top: 30px; font-size: 24px; margin-bottom: 15px;">Automated Excellence</h3>
+            <p style="color: var(--text-light); line-height: 1.6;">AuRA Tech is NOT an agency. We are a product-driven technology company and a digital ecosystem where elite talent meets next-generation AI architecture.</p>
+        </div>
+
+        <div class="story-content reveal-target">
+            <div class="story-title">Our Story</div>
+            <h2 class="story-heading">Born to build what others can only imagine.</h2>
+            <p class="story-text">The world is moving faster than ever, and traditional agencies are failing to keep up. We established AuRA Tech to close that gap. By integrating high-end artificial intelligence into every layer of our workflow, we produce cinematic media, advanced web applications, and flawless designs at unprecedented speeds.</p>
+            <p class="story-text">Led by vision, driven by code. We are recruiting the top 1% of digital talent to build the future, right here.</p>
+        </div>
+    </section>
+
+    <section class="vision-section">
+        <div class="vision-header reveal-target">
+            <div class="story-title">Our Directive</div>
+            <h2 class="story-heading">We do not render services. <br>We build the future.</h2>
+            <p class="story-text" style="max-width: 800px;">AuRA Tech is a product-driven technology company. We aren't here to be freelancers. We are building a self-sustaining ecosystem of AI-powered applications, cinematic media, and high-end design architecture intended for global disruption.</p>
+        </div>
+
+        <div class="vision-grid">
+            <div class="vision-card reveal-target interactable">
+                <div class="card-icon">PHASE 01</div>
+                <h3>AI Media & Cinema</h3>
+                <p>Pushing the absolute boundaries of digital storytelling. We engineer cinematic movies and hyper-realistic content entirely through advanced prompt architecture and AI rendering.</p>
+            </div>
+            
+            <div class="vision-card reveal-target interactable" style="transition-delay: 0.2s;">
+                <div class="card-icon">PHASE 02</div>
+                <h3>Next-Gen Applications</h3>
+                <p>Developing high-tech AI apps that automate complex daily tasks. We are building the tools and systems that the next generation of creators and businesses will rely on.</p>
+            </div>
+            
+            <div class="vision-card reveal-target interactable" style="transition-delay: 0.4s;">
+                <div class="card-icon">PHASE 03</div>
+                <h3>The Core Team</h3>
+                <p>We do not hire "workers." We recruit visionaries. Every video editor, developer, and content planner who joins us becomes a core team member building this empire side-by-side.</p>
+            </div>                     <div class="vision-card reveal-target interactable" style="transition-delay: 0.6s;">
+                <div class="card-icon">PHASE 04</div>
+                <h3>AI Education & Intel</h3>
+                <p>Curating the frontier of artificial intelligence. We distribute high-level tech news, proprietary project breakdowns, and elite digital courses to keep our ecosystem ahead of the curve.</p>
+            </div>
+            
+            <div class="vision-card reveal-target interactable" style="transition-delay: 0.8s;">
+                <div class="card-icon">PHASE 05</div>
+                <h3>Global AI Acceleration</h3>
+                <p>Scaling the future of technology. We partner with and elevate emerging AI companies, accelerating their projects and shaping the next generation of digital promotion.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gateway-section">
+        <div class="gateway-box reveal-target interactable">
+            <h2 class="story-heading" style="font-size: 35px;">System Access</h2>
+            <p class="story-text">Enter the portal to access our internal ecosystem, or submit your credentials to join the core architecture team.</p>
+            
+            <div class="btn-group">
+                <button class="btn-primary interactable" onclick="openModal('loginModal')">Sign In</button>
+                <button class="btn-secondary interactable" onclick="window.location.href='join.html'">Join Us</button>
+            </div>
+        </div>
+    </section>
+    <section class="story-section" style="padding-top: 20px; padding-bottom: 50px;">
+        <div class="story-content reveal-target interactable">
+            <div class="story-title">Direct Comms</div>
+            <h2 class="story-heading">Initialize Contact.</h2>
+            <p class="story-text">AuRA Tech operates globally. For project acceleration, corporate partnerships, or direct communication with the CEO, reach out through our official channel.</p>
+            
+            <div style="margin-top: 30px; background: var(--onion-glass); padding: 20px 30px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3); display: inline-block;">
+                <div class="card-icon" style="margin-bottom: 5px; border: none; font-size: 11px;">OFFICIAL INQUIRIES:</div>
+                <p style="font-weight: 700; font-size: 20px; color: var(--text-dark); letter-spacing: 1px;">auratech4444@gmail.com</p>
+            </div>
+        </div>
+    </section>
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <div class="close-btn interactable" onclick="closeModal('loginModal')">×</div>
+            <h2 class="story-heading" style="font-size: 28px;">Portal Access</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="publicName" class="form-control" required placeholder="Enter your full name">
+          </div>
+                    <label>Identification Email</label>
+                    <input type="email" class="form-control" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Security Key</label>
+                    <input type="password" class="form-control" required placeholder="Enter password">
+                </div>
+                <div style="text-align: right; margin-top: 5px; margin-bottom: 15px;">
+    <a href="#" onclick="handleForgotPassword()" style="color: #888; font-size: 0.85rem; text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#1a1a1a'" onmouseout="this.style.color='#888'">Forgot Password?</a>
+</div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Initialize</button>
+<button type="button" onclick="handlePublicRegistration()" style="margin-top: 15px; width: 100%; padding: 12px; background: transparent; border: 2px solid #1a1a1a; color: #1a1a1a; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: inherit;">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="joinModal">
+        <div class="modal-box">
+            <div class="close-btn interactable" onclick="closeModal('joinModal')">×</div>
+            <h2 class="story-heading" style="font-size: 28px;">Core Team Application</h2>
+            <p style="font-size: 13px; color: var(--text-light); margin-bottom: 20px;">Strict AI verification is active. Incomplete files will be rejected.</p>
+            
+            <form onsubmit="handleApplication(event)">
+                <div class="form-group">
+                    <label>Full Legal Name</label>
+                    <input type="text" class="form-control" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Desired Division</label>
+                    <select class="form-control" required>
+                        <option value="">Select a Role...</option>
+                        <option value="video">Cinematic Video Editor</option>
+                        <option value="developer">Web Architecture Developer</option>
+                        <option value="content">Content Planner</option>
+                        <option value="social">Social Media Director</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Identity Verification (Photo)</label>
+                    <input type="file" class="form-control" accept="image/*" required>
+                </div>
+                <div class="form-group">
+                    <label>Professional Portfolio/Resume</label>
+                    <input type="file" class="form-control"accept=".pdf,.doc,.docx" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; background: var(--onion-solid); color: var(--text-dark);">Submit for AI Review</button>
+            </form>
+        </div>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const interactables = document.querySelectorAll('.interactable');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        interactables.forEach(element => {
+            element.addEventListener('mouseenter', () => cursor.classList.add('active'));
+            element.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+        });
+
+        // Scroll Reveal
+        const revealTargets = document.querySelectorAll('.reveal-target');
+        const revealOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+
+        const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, revealOptions);
+
+        revealTargets.forEach(target => revealOnScroll.observe(target));
+
+        // Modal Logic
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        // Form Validation Logic
+        
+       // ==========================================
+        // SYSTEM: VAULT AUTHENTICATION (SIGN IN)
+        // ==========================================
+        async function handleLogin(event) {
+            event.preventDefault(); 
+            
+            const emailInput = event.target.querySelector('input[type="email"]').value;
+            const passwordInput = event.target.querySelector('input[type="password"]').value;
+            
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = "Authenticating...";
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: emailInput,
+                password: passwordInput,
+            });
+
+            if (error) {
+                alert("System Alert: " + error.message);
+                submitBtn.innerText = originalText;
+            } else {
+                if (!error) {
+    window.location.href = 'feed.html'; // This teleports them straight to the white UI
+}
+                alert("Access Granted. Welcome to the AuRA Tech Ecosystem.");
+                closeModal('loginModal');
+                event.target.reset(); 
+                submitBtn.innerText = originalText;
+            }
+        }
+        // ==========================================
+        // SYSTEM: PASSWORD RECOVERY
+        // ==========================================
+        async function handleForgotPassword() {
+            // Find the email box in the login popup
+            const modal = document.getElementById('loginModal');
+            const emailInput = modal.querySelector('input[type="email"]').value;
+
+            // Stop them if they didn't type an email first
+            if (!emailInput) {
+                alert("System Alert: Please enter your email address in the box first, then click 'Forgot Password?'.");
+                return;
+            }
+
+            // Ping the Vault to send the reset link
+            const { data, error } = await supabaseClient.auth.resetPasswordForEmail(emailInput, {
+                // This tells Supabase to send them back to your exact website URL after they click the email link
+                redirectTo: window.location.origin, 
+            });
+
+            if (error) {
+                alert("Recovery Error: " + error.message);
+            } else {
+                alert("Recovery Link Sent! Check your email to reset your password.");
+            }
+        }
+        
+        // ==========================================
+        // SYSTEM: PUBLIC REGISTRATION (CREATE ACCOUNT)
+        // ==========================================
+        async function handlePublicRegistration() {
+            // Target the popup box directly
+            const modal = document.getElementById('loginModal');
+            
+            // Grab the data from the inputs inside that popup
+            const nameInput = modal.querySelector('input[type="text"]').value;
+            const emailInput = modal.querySelector('input[type="email"]').value;
+            const passwordInput = modal.querySelector('input[type="password"]').value;
+
+            // Make sure they didn't leave anything blank
+            if (!nameInput || !emailInput || !passwordInput) {
+                alert("System Alert: Please fill out your Name, Email, and Password.");
+                return;
+            }
+
+            // Ping Vault to forge key AND attach the Name Tag
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: emailInput,
+                password: passwordInput,
+                options: {
+                    data: {
+                        full_name: nameInput
+                    }
+                }
+            });
+
+            // Fire the result
+            if (error) {
+                alert("Registration Error: " + error.message);
+            } else {
+                window.location.href = 'feed.html';
+                // The Personalized CEO Welcome Message
+                alert(`Welcome to the AuRA Tech Ecosystem, ${nameInput}! Your account is live. Please check your email for the official welcome link.`);
+                
+                // Clear the boxes for the next person
+                modal.querySelector('input[type="text"]').value = '';
+                modal.querySelector('input[type="email"]').value = '';
+                modal.querySelector('input[type="password"]').value = '';
+            }
+        }
+
+        // ==========================================
+        // SYSTEM INIT: SUPABASE VAULT
+        // ==========================================
+        const supabaseUrl = 'https://gkdhymxgjqyoujefnsbg.supabase.co';
+        const supabaseKey = 'sb_publishable_iAkP8XDTLr4kmKn_nWMYLQ_k1ubp2gU';
+        const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        console.log("AuRA Tech Vault connection initialized.");
+    </script>
+    <div style="display: flex; justify-content: center; margin-top: 50px; margin-bottom: 20px; padding: 0 20px;">
+        <img src="aura-bottom-logo.png" style="width: 100%; max-width: 250px; aspect-ratio: 4/5; object-fit: contain; background-color: #f5f5f5; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);" alt="AuRA Tech 3D Logo">
+    </div>
+    <footer style="text-align: center; padding: 40px 20px 20px 20px; margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.1);">
+        <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px; font-weight: bold;">&copy; 2026 AuRA Tech Ecosystem. All rights reserved.</p>
+        <div style="display: flex; justify-content: center; gap: 20px;">
+            <a href="legal.html" style="color: #888; text-decoration: none; font-size: 0.8rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">Privacy Policy</a>
+            <a href="legal.html" style="color: #888; text-decoration: none; font-size: 0.8rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">Copyright & Legal Action</a>
+        </div>
+    </footer>
+</body>
+</html>
+                   
